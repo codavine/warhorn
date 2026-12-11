@@ -7,10 +7,24 @@ import { EditorToolbar } from "./components/EditorToolbar.js";
 import { PreviewCanvas } from "./components/PreviewCanvas.js";
 import { TemplateInspector } from "./components/TemplateInspector.js";
 import { SendTestModal, StatusToast } from "./components/SendTestModal.js";
-import type { ProvidersResult, Tab, Viewport } from "./types.js";
+import type { ProvidersResult, Tab, ThemePreference, Viewport } from "./types.js";
 import { api, errorMessage } from "./utils.js";
 
+const themeStorageKey = "warhorn-studio-theme";
+
+function readThemePreference(): ThemePreference {
+  try {
+    const stored = localStorage.getItem(themeStorageKey);
+    if (stored === "light" || stored === "dark" || stored === "system") return stored;
+  } catch (error) {
+    console.warn("Could not read the Studio theme preference.", error);
+  }
+  return "system";
+}
+
 export function App() {
+  const [themePreference, setThemePreference] = React.useState<ThemePreference>(readThemePreference);
+  const [systemDark, setSystemDark] = React.useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
   const [templates, setTemplates] = React.useState<TemplateMetadata[]>([]);
   const [sidebarWidth, setSidebarWidth] = React.useState(248);
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
@@ -38,6 +52,23 @@ export function App() {
 
   const selectedTemplate = templates.find((template) => template.name === activeName);
   const connectedProvider = providerInfo?.providers.find((provider) => provider.connected);
+  const theme = themePreference === "system" ? (systemDark ? "dark" : "light") : themePreference;
+
+  React.useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const updateSystemTheme = (event: MediaQueryListEvent) => setSystemDark(event.matches);
+    media.addEventListener("change", updateSystemTheme);
+    return () => media.removeEventListener("change", updateSystemTheme);
+  }, []);
+
+  const changeTheme = (preference: ThemePreference) => {
+    setThemePreference(preference);
+    try {
+      localStorage.setItem(themeStorageKey, preference);
+    } catch (error) {
+      console.warn("Could not save the Studio theme preference.", error);
+    }
+  };
 
   const refreshTemplates = React.useCallback(async () => {
     setLoadingTemplates(true);
@@ -174,6 +205,7 @@ export function App() {
   return (
     <main
       className={sidebarResizing || inspectorResizing ? "app-shell is-resizing" : "app-shell"}
+      data-theme={theme}
       style={{
         "--sidebar-width": `${sidebarCollapsed ? 68 : sidebarWidth}px`,
         "--inspector-width": `${inspectorWidth}px`
@@ -198,6 +230,8 @@ export function App() {
           selectedTemplate={selectedTemplate}
           locales={providerInfo?.i18n.locales ?? []}
           locale={locale}
+          themePreference={themePreference}
+          onThemeChange={changeTheme}
           onLocaleChange={setLocale}
           onSendTest={() => setSendOpen(true)}
         />

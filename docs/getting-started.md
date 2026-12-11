@@ -42,6 +42,8 @@ This creates `packages/server/emails/account/welcome-back.tsx` without overwriti
 
 Choose the template from the Studio's searchable template picker. The Studio can edit preview props and show the rendered preview, HTML, and plain text. It does not edit the `.tsx` file itself.
 
+Use **Studio appearance** in the top bar to choose light, dark, or system appearance. The choice is saved in your browser; system is the default and follows your device's color scheme. The email preview retains its own styling.
+
 For the supported template exports and email-design guidance, see [template authoring](template-authoring.md).
 
 ## Check your changes

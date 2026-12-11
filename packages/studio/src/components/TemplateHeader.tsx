@@ -1,12 +1,15 @@
 import type { TemplateMetadata } from "@warhorn/core";
 import { Icon } from "./Icon.js";
 import { templateLabel } from "../utils.js";
+import type { ThemePreference } from "../types.js";
 
 interface TemplateHeaderProps {
   activeName: string;
   selectedTemplate?: TemplateMetadata;
   locales: string[];
   locale: string;
+  themePreference: ThemePreference;
+  onThemeChange: (theme: ThemePreference) => void;
   onLocaleChange: (locale: string) => void;
   onSendTest: () => void;
 }
@@ -16,6 +19,8 @@ export function TemplateHeader({
   selectedTemplate,
   locales,
   locale,
+  themePreference,
+  onThemeChange,
   onLocaleChange,
   onSendTest
 }: TemplateHeaderProps) {
@@ -28,8 +33,22 @@ export function TemplateHeader({
         </div>
         <div className="topbar-right">
           <span className="local-pill"><span /> Local environment</span>
-          <span className="topbar-divider" />
-          <span className="avatar">G</span>
+          <label className="theme-control">
+            <Icon name="moon" size={14} />
+            <select
+              aria-label="Studio appearance"
+              value={themePreference}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (value === "system" || value === "light" || value === "dark") onThemeChange(value);
+              }}
+            >
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+            <span className="select-chevron"><Icon name="chevron" size={12} /></span>
+          </label>
         </div>
       </header>
 

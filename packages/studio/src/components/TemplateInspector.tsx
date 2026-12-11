@@ -86,7 +86,6 @@ export function TemplateInspector({
           <strong>Template data</strong>
           <span>Shape this email with props</span>
         </div>
-        <span className="inspector-menu">•••</span>
       </div>
 
       <div className="inspector-content">

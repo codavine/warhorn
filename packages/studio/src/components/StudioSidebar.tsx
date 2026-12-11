@@ -97,7 +97,7 @@ export function StudioSidebar({
       <div className="template-section">
         <div className="section-heading">
           <span>Your templates</span>
-          <span className="section-count">{String(templates.length).padStart(2, "0")}</span>
+          <span className="section-count">{String(templates.length)}</span>
         </div>
         <div className="template-picker" ref={templatePickerRef}>
           <button

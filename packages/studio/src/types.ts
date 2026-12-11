@@ -1,5 +1,6 @@
 export type Tab = "preview" | "html" | "text";
 export type Viewport = "desktop" | "mobile";
+export type ThemePreference = "system" | "light" | "dark";
 
 export interface ProviderInfo {
   name: string;
