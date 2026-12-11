@@ -76,11 +76,9 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .sidebar.is-collapsed .transport-card-top { justify-content:center; margin-bottom:0; }
 .sidebar.is-collapsed .sidebar-footer { justify-content:center; padding-right:0; padding-left:0; }
 .brand-mark {
-  position:relative; display:grid; place-items:center; width:34px; height:34px; flex:none;
-  border-radius:11px; color:white; background:linear-gradient(145deg,#8a83ff,#615cda);
-  font-size:19px; font-weight:800; letter-spacing:-1.5px; box-shadow:0 5px 16px rgba(90,83,216,.3);
+  display:block; width:34px; height:34px; flex:none; border-radius:11px;
+  box-shadow:0 5px 16px rgba(66,133,244,.28);
 }
-.brand-mark span { color:#b5f2d0; }
 .brand-copy { display:grid; gap:1px; min-width:0; }
 .brand-copy strong { color:#fff; font-size:16px; font-weight:720; letter-spacing:-.55px; }
 .brand-copy span { color:#7f899e; font-size:7px; font-weight:700; letter-spacing:1px; }

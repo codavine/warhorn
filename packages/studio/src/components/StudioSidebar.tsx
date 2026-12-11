@@ -76,7 +76,7 @@ export function StudioSidebar({
   return (
     <aside className={collapsed ? "sidebar is-collapsed" : "sidebar"}>
       <div className="brand-lockup">
-        <div className="brand-mark">w<span>.</span></div>
+        <img className="brand-mark" src="/warhorn-mark.svg" alt="" aria-hidden="true" />
         <div className="brand-copy">
           <strong>Warhorn</strong>
           <span>EMAIL STUDIO</span>
