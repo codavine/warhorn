@@ -1,70 +1,91 @@
 # Deployment
 
-Warhorn currently has two distinct outputs. They have different deployment status.
+Warhorn has two deployment patterns with different responsibilities. A static build packages rendered email files; a running server provides Studio and HTTP APIs. Choose the smallest surface that meets your need.
 
-## Deploy rendered email files
+## Option A: build static email files
 
-Use the static build when another service or team needs pre-rendered email HTML and plain text:
+Use this when a separate application owns delivery and can package or publish HTML and plain-text outputs:
 
 ```bash
+pnpm -r build
 cd packages/server
 node ../cli/dist/index.js build --out ./dist-emails
 ```
 
-The output contains:
+The CLI renders every discovered template for each available locale using the template's default preview props. It writes files beneath `<out>/<locale>/` and a `manifest.json` containing template name, locale, and HTML/text paths. The command does not send email or upload files to a hosting provider.
 
-```text
-dist-emails/
-├── manifest.json
-└── en/
-    ├── invoice.html
-    ├── invoice.txt
-    ├── welcome.html
-    └── welcome.txt
-```
+Include the output directory in your delivery system's release artifact. If a message needs recipient-specific props, use an on-demand compile integration instead of relying on the static defaults.
 
-Upload or package this directory with the system that sends your emails. The build does not deliver messages or publish the files to a hosting provider. It renders configured locales (or the default locale when none are configured) using each template's `PreviewProps`.
+## Option B: run the server and Studio
 
-For on-demand compilation through the running server, call `POST /api/templates/:name/compile` with optional `props` and `locale`. It returns rendered HTML/text and subject metadata as JSON without dispatching mail. This can be used by an external email delivery service; no SMTP credentials are required for the compile request.
+The server reads templates and translations from the filesystem. Build the workspace, then run the CLI from the server project:
 
-## Run your fork in a hosting environment
-
-The live server loads templates and translations directly from `packages/server/`. Add templates under `packages/server/emails/`, translations under `packages/server/locales/`, and configure them in `packages/server/warhorn.config.ts`. Commit those files to your fork and deploy that revision. The Studio previews templates; it does not provide an in-browser `.tsx` editor.
-
-For a hosting platform that supports Node.js and pnpm, use the repository root as the build context:
-
-**Build command**
+**Build**
 
 ```bash
-pnpm install --frozen-lockfile && pnpm -r build
+pnpm install --frozen-lockfile
+pnpm -r build
 ```
 
-**Start command** (run from the repository root; the hosting platform should provide `PORT`):
+**Start** (example for a hosting platform that supplies `PORT`)
 
 ```bash
-cd packages/server && node ../cli/dist/index.js dev --port "$PORT"
+cd packages/server
+node ../cli/dist/index.js dev --port "$PORT"
 ```
 
-The server serves the Studio bundle created by the workspace build. Configure a real SMTP transport in `packages/server/warhorn.config.ts` and set its credentials as hosting environment variables. Set `WARHORN_DEFAULT_FROM` if you want to override the configured sender. Do not use the default Mailpit transport in a hosted environment; Mailpit is only a local test inbox.
+The CLI listens on `0.0.0.0`. The default Studio and API port is `4321`. Configure the hosting environment's health check and routing for the selected port.
 
-The interactive API reference is available at `/api/docs`, and the OpenAPI JSON document is at `/api/openapi.json`. These routes are independent of Studio serving and remain available when `studio.enabled` is `false`.
+Deploy `packages/server/emails/`, `packages/server/locales/`, and `packages/server/warhorn.config.ts` with the application source. The Studio previews templates but does not edit their source. No database or persistent volume is required for templates.
 
-The Studio is enabled by default. Set `studio: { enabled: false }` in `packages/server/warhorn.config.ts` to run an API-only service; static Studio serving and the Studio WebSocket watcher are omitted, but template and provider APIs remain enabled.
+## Configure delivery
 
-Templates and locale files are part of the deployed source revision, so editing them means committing and deploying an updated fork. No database or persistent volume is required for templates. The send log is currently in memory and will not persist across restarts or instances.
+Configure SMTP in `packages/server/warhorn.config.ts` and supply credentials through environment variables or your hosting platform's secret manager:
 
-### Access control and production readiness
+```ts
+transports: {
+  smtp: {
+    type: "smtp",
+    host: process.env.SMTP_HOST!,
+    port: Number(process.env.SMTP_PORT ?? 587),
+    secure: process.env.SMTP_SECURE === "true",
+    auth: {
+      user: process.env.SMTP_USER!,
+      pass: process.env.SMTP_PASSWORD!
+    }
+  }
+},
+defaultTransport: "smtp",
+defaultFrom: "Product updates <updates@example.com>"
+```
 
-**Do not expose the live service directly to the public internet.** The current API has no built-in authentication or authorization, CORS is permissive, and the send endpoint can dispatch mail. A publicly reachable instance could therefore be abused.
+The CLI loads `.env` from the current working directory. `WARHORN_DEFAULT_FROM` can override `defaultFrom`. Do not use the default Mailpit transport in a hosted environment; it is intended for local testing.
 
-A protected internal or preview deployment is reasonable only when the hosting platform or a trusted proxy enforces access control for the Studio, REST API, and WebSocket connection, and network access is restricted. Use a dedicated SMTP account with appropriate sending limits. These external controls do not make Warhorn a supported public production service.
+SMTP is the only implemented delivery adapter. HTTP transport is not currently implemented even though a shared configuration type exists for it.
 
-Before offering the live service as a public production application, Warhorn still needs:
+## API-only mode
 
-- Built-in authentication and authorization, especially for email sending.
-- Restrictive CORS and deployment-specific host/proxy configuration.
-- A production server command separate from `dev`, with lifecycle and health checks.
-- Secret management and operational logging appropriate to the deployment.
-- Deployment and integration tests for supported runtime/container platforms.
+Set this in the config to disable static Studio serving and the Studio WebSocket watcher:
 
-SMTP is the only transport adapter currently implemented. Although the shared config type also describes HTTP transports, HTTP dispatch is not implemented yet.
+```ts
+studio: { enabled: false }
+```
+
+Template, render, compile, send, provider, send-log, and OpenAPI routes remain available. Disabling Studio does **not** disable email sending or add access control.
+
+## Security and production readiness
+
+**Do not expose a Warhorn server directly to the public internet.** The current server has no built-in authentication or authorization, enables permissive CORS, and includes an endpoint that can send email. Template code also executes in the server process; rendering is not a security sandbox.
+
+If you need a private preview deployment:
+
+- Put it behind a trusted access-control layer that protects the Studio, REST API, Swagger/OpenAPI endpoints, and WebSocket connection.
+- Restrict network reachability; do not rely on an unlisted URL as access control.
+- Use a dedicated SMTP account with appropriate sending limits and verified sender domains.
+- Store credentials in a deployment secret manager and rotate them according to your organization's policy.
+- Keep template changes under code review and deploy only trusted revisions.
+- Prefer static output when the server does not need to be reachable at runtime.
+
+The current hosted command is the CLI's `dev` command, not a dedicated production server command. The project still needs built-in authentication/authorization, restrictive CORS and deployment-specific proxy handling, production lifecycle/health checks, and deployment integration tests before it should be considered a public production service.
+
+The API reference is available at `/api/docs` and `/api/openapi.json`. The in-memory send log is capped at 100 entries and is lost on restart; it is not an audit or durable delivery record.
