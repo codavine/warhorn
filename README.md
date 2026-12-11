@@ -2,11 +2,20 @@
 
 # Warhorn
 
-Warhorn is a source-forkable platform for authoring, previewing, localizing, compiling, and test-sending React Email templates. Your `.tsx` templates and translation JSON files are the source of truth; no database is required.
+Warhorn is a source-forkable React Email preview and HTML email compiler. Build and localize email templates in TypeScript, preview them in Studio, and compile HTML and plain text through an email template API or CLI. Send test emails through SMTP, or use your own delivery service.
+
+Templates are `.tsx` files and translations are JSON files; no database is required.
 
 > **Project status:** Warhorn is developed from a source fork and is not currently a published npm application. The live server has no built-in authentication and must not be exposed directly to the public internet. See the [security and deployment guidance](docs/deployment.md).
 
 ![Invoice template preview in Warhorn Studio, switching between desktop and mobile widths](docs/assets/invoice-studio.gif)
+
+## Features
+
+- **React Email preview:** inspect desktop and mobile layouts, HTML source, and plain-text output in Studio.
+- **Email template API:** render or compile templates with props and locale without sending email.
+- **Static email builds:** generate HTML and plain-text files for your delivery workflow.
+- **Localization and test delivery:** preview translated templates and send test messages through SMTP.
 
 ## Get started
 
