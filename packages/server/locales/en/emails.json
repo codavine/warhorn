@@ -1,0 +1,20 @@
+{
+  "welcome.subject": "Welcome to Warhorn",
+  "welcome.greeting": "Welcome, {{name}}",
+  "welcome.action": "Open Warhorn",
+  "invoice.subject": "Invoice {{invoiceNumber}} from Warhorn",
+  "invoice.preview": "Invoice {{invoiceNumber}} for {{total}} is ready.",
+  "invoice.title": "Your invoice",
+  "invoice.greeting": "Hi {{name}}, thanks for being a Warhorn customer. Here's your invoice.",
+  "invoice.number": "Invoice number",
+  "invoice.issueDate": "Issued",
+  "invoice.dueDate": "Payment is due by {{date}}.",
+  "invoice.description": "Description",
+  "invoice.quantity": "Qty",
+  "invoice.amount": "Amount",
+  "invoice.subtotal": "Subtotal",
+  "invoice.tax": "Tax ({{rate}}%)",
+  "invoice.total": "Total due",
+  "invoice.payNow": "Pay invoice",
+  "invoice.footer": "If you've already paid, please disregard this message. Thank you for your business."
+}

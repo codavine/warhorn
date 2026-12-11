@@ -1,0 +1,13 @@
+{
+  "name": "warhorn",
+  "private": true,
+  "scripts": {
+    "build": "pnpm -r build",
+    "dev": "pnpm -r build && pnpm --filter @warhorn/server dev",
+    "clean": "pnpm -r clean"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "packageManager": "pnpm@12.23.0"
+}
