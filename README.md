@@ -1,8 +1,12 @@
+<img src="packages/studio/public/warhorn-mark.svg" alt="Warhorn logo" width="72" height="72" />
+
 # Warhorn
 
 Warhorn is a source-forkable platform for authoring, previewing, localizing, compiling, and test-sending React Email templates. Your `.tsx` templates and translation JSON files are the source of truth; no database is required.
 
 > **Project status:** Warhorn is developed from a source fork and is not currently a published npm application. The live server has no built-in authentication and must not be exposed directly to the public internet. See the [security and deployment guidance](docs/deployment.md).
+
+![Invoice template preview in Warhorn Studio, switching between desktop and mobile widths](docs/assets/invoice-studio.gif)
 
 ## Get started
 
